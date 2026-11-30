@@ -1,0 +1,11 @@
+com\ecoloop\util\TextUtilTest.class
+com\ecoloop\ai\LocalAiProviderSimilarityProbe.class
+com\ecoloop\ai\LocalAiProviderTest.class
+com\ecoloop\support\TestDataFactory.class
+com\ecoloop\AcceptanceScenarioIntegrationTest.class
+com\ecoloop\util\UnitConverterTest.class
+com\ecoloop\service\CarbonImpactServiceTest.class
+com\ecoloop\util\HaversineUtilTest.class
+com\ecoloop\security\JwtServiceTestHelper.class
+com\ecoloop\SecurityIntegrationTest.class
+com\ecoloop\agent\AutonomousProcurementAgentTest.class

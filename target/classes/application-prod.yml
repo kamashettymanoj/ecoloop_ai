@@ -1,0 +1,26 @@
+# Production profile — ALL values come from the environment.
+# See docs/DEPLOYMENT.md for the full variable list.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    clean-disabled: true
+
+ecoloop:
+  ai:
+    provider: ${ECOLOOP_AI_PROVIDER:openai}
+  security:
+    jwt:
+      secret: ${JWT_SECRET}          # required — no default in production
+      expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  storage:
+    upload-dir: ${ECOLOOP_UPLOAD_DIR:/data/uploads}
+    public-base-url: ${ECOLOOP_PUBLIC_BASE_URL}
+  app:
+    frontend-url: ${ECOLOOP_FRONTEND_URL}
+
+logging:
+  level:
+    com.ecoloop: INFO

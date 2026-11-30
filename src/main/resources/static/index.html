@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoLoop AI — Circular Material Marketplace</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">♻️ EcoLoop AI <span class="badge">Vanilla HTML/JS Frontend</span></div>
+    <div class="auth-bar">
+        <span id="userStatus">Not logged in (Guest)</span>
+        <button id="btnLogout" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- Quick Demo Login Bar -->
+<section class="card demo-bar">
+    <div>
+        <strong>1-Click Demo Login:</strong>
+        <button class="btn btn-buyer" onclick="quickLogin('buyer@ecoloop.ai', 'Buyer@123')">Login as BUYER</button>
+        <button class="btn btn-seller" onclick="quickLogin('seller@ecoloop.ai', 'Seller@123')">Login as SELLER</button>
+        <button class="btn btn-admin" onclick="quickLogin('admin@ecoloop.ai', 'Admin@123')">Login as ADMIN</button>
+    </div>
+    <div class="api-url-box">
+        Backend URL: <input type="text" id="apiBase" value="http://localhost:8080" />
+    </div>
+</section>
+
+<!-- Navigation Tabs -->
+<nav class="tabs">
+    <button class="tab active" onclick="showTab('tab-auth', this)">1. Login / Register</button>
+    <button class="tab" onclick="showTab('tab-market', this)">2. Marketplace & AI</button>
+    <button class="tab" onclick="showTab('tab-seller', this)">3. Seller Studio</button>
+    <button class="tab" onclick="showTab('tab-buyer', this)">4. Buyer Auto-Match</button>
+    <button class="tab" onclick="showTab('tab-deals', this)">5. Deals & Carbon Impact</button>
+    <button class="tab" onclick="showTab('tab-admin', this)">6. Admin & Notifications</button>
+</nav>
+
+<main class="container">
+    <!-- TAB 1: AUTH & PROFILE -->
+    <section id="tab-auth" class="tab-panel active">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Login (POST /api/auth/login)</h3>
+                <input id="loginEmail" type="email" placeholder="Email" value="buyer@ecoloop.ai" />
+                <input id="loginPassword" type="password" placeholder="Password" value="Buyer@123" />
+                <button class="btn btn-primary" onclick="login()">Login & Get JWT Token</button>
+            </div>
+
+            <div class="card">
+                <h3>Register New Account (POST /api/auth/register)</h3>
+                <input id="regName" placeholder="Full Name (e.g. Ravi Kumar)" />
+                <input id="regEmail" type="email" placeholder="Email" />
+                <input id="regPassword" type="password" placeholder="Password (min 8 chars, 1 letter + 1 number)" />
+                <input id="regCompany" placeholder="Company Name" />
+                <input id="regLocation" placeholder="City (e.g. Hyderabad)" />
+                <select id="regRole">
+                    <option value="BUYER">BUYER</option>
+                    <option value="SELLER">SELLER</option>
+                </select>
+                <button class="btn btn-primary" onclick="registerUser()">Create Account</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>My Profile (GET /api/users/me)</h3>
+            <button class="btn" onclick="loadProfile()">Load My Profile</button>
+            <pre id="profileOutput" class="json-box">Click "Load My Profile" after logging in...</pre>
+        </div>
+    </section>
+
+    <!-- TAB 2: MARKETPLACE & AI AGENTS -->
+    <section id="tab-market" class="tab-panel">
+        <div class="card">
+            <h3>Public Categories & Active Listings (No Login Required!)</h3>
+            <div class="row">
+                <button class="btn" onclick="loadCategories()">Load Categories (GET /api/categories)</button>
+                <input id="searchQuery" placeholder="Keyword filter (e.g. Sawdust, Rice, HDPE)" />
+                <button class="btn btn-primary" onclick="loadListings()">Browse Listings (GET /api/listings)</button>
+            </div>
+            <div id="categoriesList" class="pill-row"></div>
+            <div id="listingsGrid" class="cards-grid"></div>
+        </div>
+
+        <div class="grid-3">
+            <div class="card">
+                <h3>🤖 Agent 1: Classify Material</h3>
+                <p class="hint">POST /api/ai/classify (Login required)</p>
+                <input id="aiClassName" placeholder="Material name (e.g. wood dust)" value="wood dust" />
+                <input id="aiClassDesc" placeholder="Description" value="fine powder from cutting timber" />
+                <button class="btn btn-primary" onclick="aiClassify()">Classify Material</button>
+                <pre id="aiClassOut" class="json-box"></pre>
+            </div>
+
+            <div class="card">
+                <h3>🤖 Agent 2: AI Semantic Search</h3>
+                <p class="hint">POST /api/ai/search (Login required)</p>
+                <input id="aiSearchQuery" placeholder="Natural language query" value="biomass residue for briquettes" />
+                <button class="btn btn-primary" onclick="aiSearch()">Run Semantic Search</button>
+                <pre id="aiSearchOut" class="json-box"></pre>
+            </div>
+
+            <div class="card">
+                <h3>🤖 Agent 4: Suggest Alternatives</h3>
+                <p class="hint">POST /api/ai/alternatives (Login required)</p>
+                <input id="aiAltMaterial" placeholder="Material name" value="Wood Sawdust" />
+                <button class="btn btn-primary" onclick="aiAlternatives()">Find Alternatives</button>
+                <pre id="aiAltOut" class="json-box"></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: SELLER STUDIO -->
+    <section id="tab-seller" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Post New Material Listing (SELLER / ADMIN)</h3>
+                <p class="hint">POST /api/listings (multipart/form-data + Auto-Classification)</p>
+                <input id="listMatName" placeholder="Material Name (e.g. Wood Sawdust)" value="Wood Chips" />
+                <input id="listCatId" type="number" placeholder="Category ID (1=Biomass, 2=Plastics, 3=Metals)" value="1" />
+                <input id="listDesc" placeholder="Description" value="Clean pine wood chips for particle board" />
+                <div class="row">
+                    <input id="listQty" type="number" placeholder="Quantity" value="1000" />
+                    <select id="listUnit">
+                        <option value="KG">KG</option>
+                        <option value="TONNE">TONNE</option>
+                        <option value="M3">M3</option>
+                        <option value="LITRE">LITRE</option>
+                        <option value="PIECE">PIECE</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <input id="listPrice" type="number" placeholder="Price per unit (INR)" value="5.5" />
+                    <input id="listQuality" placeholder="Quality (e.g. Grade A)" value="Grade A" />
+                </div>
+                <input id="listLoc" placeholder="Location" value="Hyderabad" />
+                <div class="row">
+                    <input id="listLat" type="number" step="any" placeholder="Latitude" value="17.4123" />
+                    <input id="listLon" type="number" step="any" placeholder="Longitude" value="78.4747" />
+                </div>
+                <label class="hint">Optional Photos: <input id="listImages" type="file" multiple accept="image/*" /></label>
+                <button class="btn btn-seller" onclick="createListing()">Publish Listing</button>
+            </div>
+
+            <div class="card">
+                <h3>My Seller Listings & Buyer Inquiries</h3>
+                <div class="row">
+                    <button class="btn" onclick="loadMyListings()">My Listings (GET /api/listings/mine)</button>
+                    <button class="btn" onclick="loadSellerInquiries()">Inquiries Received (GET /api/inquiries/seller)</button>
+                </div>
+                <div id="sellerContent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: BUYER PROCUREMENT & MATCHES -->
+    <section id="tab-buyer" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Create Procurement Request (Triggers Autonomous Agent!)</h3>
+                <p class="hint">POST /api/procurement-requests — Robot immediately finds matching listings!</p>
+                <input id="reqMatName" placeholder="Material Needed" value="Wood Sawdust" />
+                <input id="reqCatId" type="number" placeholder="Category ID (1=Biomass)" value="1" />
+                <div class="row">
+                    <input id="reqQty" type="number" placeholder="Quantity Needed" value="500" />
+                    <select id="reqUnit">
+                        <option value="KG">KG</option>
+                        <option value="TONNE">TONNE</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <input id="reqMaxPrice" type="number" placeholder="Max Price / Unit" value="10" />
+                    <input id="reqMaxDist" type="number" placeholder="Max Distance (km)" value="100" />
+                </div>
+                <input id="reqLoc" placeholder="Delivery City" value="Hyderabad" />
+                <div class="row">
+                    <input id="reqLat" type="number" step="any" placeholder="Latitude" value="17.4123" />
+                    <input id="reqLon" type="number" step="any" placeholder="Longitude" value="78.4747" />
+                </div>
+                <button class="btn btn-buyer" onclick="createProcurementRequest()">Submit Request & Run Agent</button>
+            </div>
+
+            <div class="card">
+                <h3>My Requests & Autonomous Agent Matches</h3>
+                <div class="row">
+                    <button class="btn" onclick="loadMyRequests()">My Requests (GET /api/procurement-requests)</button>
+                    <button class="btn btn-primary" onclick="loadMatches()">View Matches (GET /api/matches)</button>
+                </div>
+                <div id="buyerMatchesArea"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 5: TRANSACTIONS & CARBON IMPACT -->
+    <section id="tab-deals" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Step A: Buy a Listing (Create Transaction)</h3>
+                <p class="hint">POST /api/transactions (BUYER)</p>
+                <input id="txListingId" type="number" placeholder="Listing ID (e.g. 1)" value="1" />
+                <input id="txReqId" type="number" placeholder="Procurement Request ID (optional)" />
+                <input id="txQty" type="number" placeholder="Quantity to Buy" value="500" />
+                <input id="txPrice" type="number" placeholder="Agreed Price Per Unit" value="7" />
+                <button class="btn btn-buyer" onclick="createTransaction()">Confirm Deal</button>
+            </div>
+
+            <div class="card">
+                <h3>Step B: Complete Deal & Calculate Trees Saved 🌱</h3>
+                <p class="hint">GET /api/transactions → POST /api/transactions/{id}/complete → GET /api/carbon-impact/{id}</p>
+                <button class="btn btn-primary" onclick="loadTransactions()">Load My Transactions</button>
+                <div id="transactionsList"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 6: ADMIN & NOTIFICATIONS -->
+    <section id="tab-admin" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>🔔 My Notifications & Role Dashboard</h3>
+                <div class="row">
+                    <button class="btn" onclick="loadDashboard()">My Dashboard (GET /api/dashboard/me)</button>
+                    <button class="btn" onclick="loadNotifications()">Notifications (GET /api/notifications)</button>
+                    <button class="btn" onclick="markAllRead()">Mark All Read</button>
+                </div>
+                <pre id="notifOut" class="json-box"></pre>
+            </div>
+
+            <div class="card">
+                <h3>🛡️ Admin Control Panel (ADMIN Role Only)</h3>
+                <div class="row">
+                    <button class="btn btn-admin" onclick="loadAdminAnalytics()">Platform Analytics</button>
+                    <button class="btn btn-admin" onclick="loadAdminUsers()">All Users</button>
+                    <button class="btn btn-admin" onclick="loadAdminListings()">All Listings</button>
+                </div>
+                <div id="adminArea"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live API Inspector Console (Shows every request & response!) -->
+    <section class="card console-card">
+        <div class="row space-between">
+            <h3>📡 Live Backend Wire Inspector (See what every button sends & receives)</h3>
+            <button class="btn" onclick="document.getElementById('wireLog').textContent=''">Clear Log</button>
+        </div>
+        <pre id="wireLog" class="json-box dark">Ready. Click any button above to call your Spring Boot backend...</pre>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

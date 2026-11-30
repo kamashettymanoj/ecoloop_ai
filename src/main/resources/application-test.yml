@@ -1,0 +1,21 @@
+# Test profile — dedicated local PostgreSQL database (isolated from dev data)
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/ecoloop_test}
+    username: ${TEST_DB_USER:ecoloop}
+    password: ${TEST_DB_PASSWORD:ecoloop_dev_pw}
+  flyway:
+    clean-disabled: false
+
+ecoloop:
+  ai:
+    provider: local
+  agent:
+    enabled: false            # scheduler disabled in tests (explicit triggers only)
+    events-enabled: false     # async event triggers disabled in tests (deterministic)
+  storage:
+    upload-dir: ${java.io.tmpdir}/ecoloop-test-uploads
+
+logging:
+  level:
+    com.ecoloop: INFO
